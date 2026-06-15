@@ -7,6 +7,7 @@ extern crate maa_dirs;
 
 mod atomic_fs;
 mod log;
+mod shutdown;
 mod state;
 
 mod activity;

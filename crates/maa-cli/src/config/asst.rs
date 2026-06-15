@@ -627,12 +627,15 @@ fn default_true() -> bool {
 pub struct BehaviorConfig {
     #[serde(default = "default_true")]
     pub auto_reconnect: bool,
+    #[serde(default)]
+    pub shutdown_when_idle: bool,
 }
 
 impl Default for BehaviorConfig {
     fn default() -> Self {
         Self {
             auto_reconnect: true,
+            shutdown_when_idle: false,
         }
     }
 }
@@ -1492,6 +1495,7 @@ mod tests {
         fn default() {
             assert_eq!(BehaviorConfig::default(), BehaviorConfig {
                 auto_reconnect: true,
+                shutdown_when_idle: false,
             });
         }
 
@@ -1507,11 +1511,14 @@ mod tests {
             assert_de_tokens(
                 &BehaviorConfig {
                     auto_reconnect: false,
+                    shutdown_when_idle: true,
                 },
                 &[
-                    Token::Map { len: Some(1) },
+                    Token::Map { len: Some(2) },
                     Token::Str("auto_reconnect"),
                     Token::Bool(false),
+                    Token::Str("shutdown_when_idle"),
+                    Token::Bool(true),
                     Token::MapEnd,
                 ],
             );

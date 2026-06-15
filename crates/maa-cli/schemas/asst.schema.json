@@ -45,6 +45,13 @@
         "adb_lite_enabled": { "type": "boolean" },
         "kill_adb_on_exit": { "type": "boolean" }
       }
+    },
+    "behavior": {
+      "type": "object",
+      "properties": {
+        "auto_reconnect": { "type": "boolean", "default": true },
+        "shutdown_when_idle": { "type": "boolean", "default": false }
+      }
     }
   },
   "definitions": {

@@ -374,6 +374,18 @@ kill_adb_on_exit = false # 是否在退出时杀死 adb
 
 注意，`touch_mode` 可选项 `MacPlayTools` 和连接方式 `PlayTools` 绑定。当你使用 `PlayTools` 连接时，`touch_mode` 将会被强制设置为 `MacPlayTools`。
 
+### 行为配置
+
+`[behavior]` 相关字段用于指定 maa-cli 运行任务时的行为：
+
+```toml
+[behavior]
+auto_reconnect = true # 是否在游戏连接断开时自动重连
+shutdown_when_idle = false # 是否在任务完成且没有其他 MAA 实例运行时自动关机
+```
+
+`shutdown_when_idle` 目前仅在 Windows 上执行系统关机。启用后，maa-cli 会在任务成功完成后检查是否还有其他 `maa.exe` 或 `MAA.exe` 进程；如果没有其他实例，会安排系统在 60 秒后关机，可以使用 `shutdown /a` 取消。
+
 ## CLI 相关配置
 
 CLI 相关的配置需要放在 `$MAA_CONFIG_DIR/cli.toml` 中。目前其包含的配置如下：

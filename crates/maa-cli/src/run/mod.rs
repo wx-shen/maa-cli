@@ -122,7 +122,12 @@ fn find_profile(root: impl AsRef<Path>, profile: Option<&str>) -> Result<AsstCon
     }
 }
 
-fn run_core<F>(f: F, args: CommonArgs) -> Result<()>
+struct RunOutcome {
+    asst_config: AsstConfig,
+    task_completed: bool,
+}
+
+fn run_core<F>(f: F, args: CommonArgs) -> Result<RunOutcome>
 where
     F: FnOnce(&AsstConfig) -> Result<TaskConfig>,
 {
@@ -134,6 +139,16 @@ where
     let mut asst_config = find_profile(dirs::config(), args.profile.as_deref())?;
 
     args.apply_to(&mut asst_config);
+
+    // Mark this instance as running for the whole task run (including emulator
+    // startup) when idle-shutdown is enabled, so concurrent instances can detect
+    // each other. The marker is released when this guard is dropped at the end of
+    // `run_core`, i.e. before `run` decides whether to shut down.
+    let _run_marker = asst_config
+        .behavior
+        .shutdown_when_idle
+        .then(crate::shutdown::RunMarker::acquire)
+        .transpose()?;
 
     let task_config = f(&asst_config)?;
     if let Some(resource) = task_config.client_type.resource() {
@@ -246,7 +261,10 @@ where
     // TODO: Better ways to restore signal handlers?
     stop_bool.store(true, atomic::Ordering::Relaxed);
 
-    Ok(())
+    Ok(RunOutcome {
+        asst_config,
+        task_completed: !args.dry_run,
+    })
 }
 
 // Wrapper for run_core, always try to display summary even if error occurred
@@ -259,10 +277,14 @@ where
 
     summary::display();
 
-    ret?;
+    let outcome = ret?;
 
     if callback::MAA_CORE_ERRORED.load(atomic::Ordering::Relaxed) {
         bail!("Some error occurred during running task!");
+    }
+
+    if outcome.task_completed && outcome.asst_config.behavior.shutdown_when_idle {
+        crate::shutdown::shutdown_when_idle()?;
     }
 
     Ok(())

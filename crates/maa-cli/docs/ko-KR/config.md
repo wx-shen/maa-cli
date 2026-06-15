@@ -370,6 +370,18 @@ kill_adb_on_exit = false # 종료 시 adb를 종료할지 여부
 
 `touch_mode`의 `MacPlayTools` 옵션은 연결 방식 `PlayTools`와 연동됩니다. `PlayTools`로 연결할 때 `touch_mode`는 강제로 `MacPlayTools`로 설정됩니다.
 
+### 동작 설정
+
+`[behavior]` 관련 필드는 maa-cli가 작업을 실행할 때의 동작을 지정합니다:
+
+```toml
+[behavior]
+auto_reconnect = true # 게임 연결이 끊겼을 때 자동으로 다시 연결할지 여부
+shutdown_when_idle = false # 작업 완료 후 다른 MAA 인스턴스가 없으면 자동 종료할지 여부
+```
+
+`shutdown_when_idle`은 현재 Windows에서만 시스템 종료를 실행합니다. 활성화하면 maa-cli는 작업이 성공적으로 완료된 뒤 다른 `maa.exe` 또는 `MAA.exe` 프로세스가 있는지 확인합니다. 다른 인스턴스가 없으면 Windows가 60초 후 종료되며, `shutdown /a`로 취소할 수 있습니다.
+
 ## CLI 관련 설정
 
 CLI 관련 설정은 `$MAA_CONFIG_DIR/cli.toml`에 있어야 합니다. 현재 포함된 설정은 다음과 같습니다:

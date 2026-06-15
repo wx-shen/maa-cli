@@ -51,3 +51,8 @@ touch_mode = "MaaTouch"
 deployment_with_pause = false
 adb_lite_enabled = false
 kill_adb_on_exit = false
+
+# behavior options for maa-cli
+[behavior]
+auto_reconnect = true
+shutdown_when_idle = false
