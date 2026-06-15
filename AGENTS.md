@@ -7,6 +7,10 @@
 - Quick: `cargo test -p <crate>` for the edited crate(s).
 - Local verification: `cargo x test` (build + tests).
 
+## Local Environment
+
+- The active shell is WSL, but the Rust toolchain is installed on Windows. Run Rust tooling through the Windows-side executable or PowerShell instead of assuming `cargo` is available inside WSL.
+
 ## Architecture Overview (Understand This)
 
 ### Crate Map (Pick The Right Crate First)
